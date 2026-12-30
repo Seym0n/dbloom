@@ -1,5 +1,5 @@
 # Node 24 LTS line, pinned by digest (FR-SVR-012). Update the digest on purpose: `docker buildx imagetools inspect node:24-slim`.
-ARG NODE_IMAGE=node:24-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c
+ARG NODE_IMAGE=node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
@@ -22,11 +22,8 @@ ENV NODE_ENV=production PORT=3000 DBLOOM_DATA_DIR=/data DBLOOM_HOST=0.0.0.0
 WORKDIR /app
 COPY --from=build /app/.output ./.output
 # Runtime hardening: the image only runs `node`, so npm, yarn and corepack (bundled in the base image, with their own
-# findings) are removed; apt is upgraded because the pinned digest can lag the Debian security fix (CVE-2026-109518).
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade apt libapt-pkg6.0 \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/* \
-    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
+# findings) are removed. Debian security fixes come with a newer base digest, not with apt upgrades here.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg \
     && mkdir /data && chown node:node /data
 USER node
