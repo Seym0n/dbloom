@@ -8,23 +8,25 @@
     "build": "next build",
     "postbuild": "pagefind --site out --output-path out/_pagefind",
     "preview": "npx --yes serve out -l 3400",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postinstall": "patch-package"
   },
   "dependencies": {
-    "next": "16.4.5",
+    "next": "16.5.3",
     "nextra": "4.6.1",
     "nextra-theme-docs": "4.6.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/node": "24.0.0",
-    "@types/react": "19.3.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "pagefind": "1.6.0",
+    "patch-package": "8.0.1",
     "typescript": "5.9.3"
   },
   "overrides": {
-    "zod": "4.1.13"
+    "zod": "4.6.7"
   }
 }
