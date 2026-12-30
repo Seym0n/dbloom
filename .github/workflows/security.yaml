@@ -13,9 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # SQL-string and spawn rules are excluded: DBLoom runs user SQL by design and quotes identifiers in its own layer;
-      # the rest are test/script code. Everything else still blocks.
+      # the rest are test/script code. Vendored agent skills are third-party and not shipped, so their folder is skipped.
+      # Everything else still blocks.
       - run: >-
           semgrep scan --config auto --error
+          --exclude .claude/skills
           --exclude-rule javascript.lang.security.audit.sqli.node-mysql-sqli.node-mysql-sqli
           --exclude-rule javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
           --exclude-rule javascript.lang.security.audit.spawn-shell-true.spawn-shell-true
