@@ -45,6 +45,9 @@ export async function openTargetPool(
     user: target.username,
     password,
     ssl: tlsOptions(config, target.host, extras),
+    // mysql2 3.26+ refuses the RSA key of `caching_sha2_password` on a plain connection. With TLS `off` (an explicit choice)
+    // MySQL 8 sign-in needs it; with TLS on, the driver never asks for the key.
+    allowPublicKeyRetrieval: (extras.tls ?? config.tls) === 'off',
     compress: extras.compress === true,
     connectTimeout: config.connectTimeoutMs,
     connectionLimit: 4,

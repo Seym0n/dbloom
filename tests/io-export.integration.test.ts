@@ -310,7 +310,7 @@ describe.each(PRODUCTS)('export engine on $name', ({ port, product, client }) =>
     await pool.query(`CREATE USER '${user}'@'%' IDENTIFIED BY 'pw'`)
     await pool.query(`GRANT SELECT ON ${DB}.z_parent TO '${user}'@'%'`)
     await pool.query(`GRANT INSERT ON ${DB}.a_child TO '${user}'@'%'`)
-    const limited = createPool({ host: '127.0.0.1', port, user, password: 'pw', connectionLimit: 3, charset: 'utf8mb4', dateStrings: true, supportBigNumbers: true, bigNumberStrings: true })
+    const limited = createPool({ host: '127.0.0.1', port, user, password: 'pw', allowPublicKeyRetrieval: true, connectionLimit: 3, charset: 'utf8mb4', dateStrings: true, supportBigNumbers: true, bigNumberStrings: true })
     try {
       const before = spoolFiles().length
       const failed = await run({ scope: { kind: 'database', db: DB, tables: ['a_child', 'z_parent'] }, format: 'sql', compression: 'none', options: { content: 'data' } }, { pool: limited as never })

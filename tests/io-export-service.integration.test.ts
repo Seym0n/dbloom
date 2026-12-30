@@ -92,7 +92,7 @@ describe.each(PRODUCTS)('export jobs on $name', ({ port, product }) => {
     await pool.query(`CREATE USER '${user}'@'%' IDENTIFIED BY 'pw'`)
     await pool.query(`GRANT SELECT ON ${DB}.z_parent TO '${user}'@'%'`)
     await pool.query(`GRANT INSERT ON ${DB}.a_child TO '${user}'@'%'`)
-    limitedPool = createPool({ ...opts, user, password: 'pw', connectionLimit: 4 })
+    limitedPool = createPool({ ...opts, user, password: 'pw', allowPublicKeyRetrieval: true, connectionLimit: 4 })
   }, 120_000)
 
   beforeEach(() => {
