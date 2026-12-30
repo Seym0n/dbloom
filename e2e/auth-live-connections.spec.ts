@@ -95,7 +95,8 @@ test('SCN-072 two tabs, two servers: each tab keeps its own target; a foreign or
   await tab2.goto(server.baseURL + '/')
   await expect(page.getByText(`${my.host}:${my.port}`).first()).toBeVisible()
   // The shell already has a connection: add another through the switcher.
-  await tab2.getByRole('button', { name: 'Add connection' }).click()
+  await tab2.getByRole('button', { name: 'Connection actions' }).click()
+  await tab2.getByRole('menuitem', { name: 'Add connection' }).click()
   const add = tab2.getByRole('dialog', { name: 'Connections' })
   await add.getByRole('tab', { name: 'Type credentials' }).click()
   await add.getByLabel('Host').fill(maria.host)
@@ -213,8 +214,9 @@ test('SCN-072 IPv6 targets: bracketed and bare ::1 reach the same target; both a
     labels.push(label.replace(/[\[\]]/g, ''))
     await page.goto(server.baseURL + '/')
     // Back to the picker for the next try: close the connection through the switcher.
-    const close = page.getByRole('button', { name: 'Close this one' })
-    if (await close.isVisible().catch(() => false)) await close.click()
+    await page.getByRole('button', { name: 'Connection actions' }).click()
+    await page.getByRole('menuitem', { name: 'Close this one' }).click()
+    await expect(h1(page)).toHaveText('Connect to a database')
   }
   expect(labels[0]).toBe(labels[1])
 

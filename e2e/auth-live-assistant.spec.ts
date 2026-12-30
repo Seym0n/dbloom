@@ -97,7 +97,8 @@ async function connect(target: DbUser) {
 }
 /** A second connection from inside the shell. */
 async function addConnection(target: DbUser) {
-  await page.getByRole('button', { name: 'Add connection' }).click()
+  await page.getByRole('button', { name: 'Connection actions' }).click()
+  await page.getByRole('menuitem', { name: 'Add connection' }).click()
   const d = page.getByRole('dialog')
   await d.getByRole('tab', { name: 'Type credentials' }).click()
   await d.getByLabel('Host').fill(target.host)
@@ -204,8 +205,9 @@ test('auto mode: a read runs on its own, a write still asks; the approved write 
   await newConversation()
   await ask('hello')
   await expect(page.getByText('Hi.', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Reads run on their own' }).click()
-  await expect(page.getByRole('button', { name: 'Reads run on their own' })).toHaveAttribute('aria-pressed', 'true')
+  const mode = page.getByRole('combobox', { name: 'Database calls' })
+  await mode.selectOption({ label: 'Reads run on their own' })
+  await expect(mode).toHaveValue('auto')
   ai.requests.length = 0
   ai.script(
     { toolCalls: [{ name: 'run_query', arguments: { db: my.database, sql: 'SELECT COUNT(*) AS n FROM people' } }] },

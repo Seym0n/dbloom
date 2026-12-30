@@ -23,7 +23,7 @@ let admin: Account
 let adminPage: Page
 let adminContext: BrowserContext
 const temps: Record<string, string> = {}
-const row = (page: Page, username: string) => page.getByRole('list', { name: 'Users' }).getByRole('listitem').filter({ hasText: username })
+const row = (page: Page, username: string) => page.getByRole('list', { name: 'Users' }).getByRole('listitem').filter({ has: page.getByRole('combobox', { name: `Role of ${username}`, exact: true }) })
 const unread = (page: Page) => page.getByRole('list', { name: 'Unread notices' }).getByRole('listitem')
 
 test.beforeAll(async ({ browser }) => {

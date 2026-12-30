@@ -11,9 +11,13 @@ async function mockSetting(page: Page, key: string, value: string) {
   await page.addInitScript(([k, v]) => window.sessionStorage.setItem(k!, v!), [key, value])
 }
 
-async function toShell(page: Page) {
+async function toShell(page: Page, username: 'alice' | 'bob' = 'alice') {
   await openMock(page, 'login')
-  await signInAs(page, 'alice')
+  await signInAs(page, username)
+  if (username === 'bob') {
+    await page.getByLabel('Code from your authenticator app').fill('123456')
+    await page.getByRole('button', { name: 'Continue' }).click()
+  }
   await page.getByRole('tab', { name: 'Type credentials' }).click()
   await page.getByLabel('Host').fill('db.example.org')
   await page.getByLabel('Database user').fill('app')
@@ -27,12 +31,12 @@ test.describe('account menu', () => {
     await page.route(/_serverFn/, (route) => route.abort())
   })
 
-  test('shows the user name, Account and Log out', async ({ page }) => {
+  test('shows the user name, Account, the administration pages for an administrator, and Log out', async ({ page }) => {
     await toShell(page)
     await page.getByRole('button', { name: 'Account menu' }).click()
     const menu = page.getByRole('menu', { name: 'Account menu' })
     await expect(menu).toContainText('Alice')
-    await expect(menu.getByRole('menuitem')).toHaveText(['Account', 'Log out'])
+    await expect(menu.getByRole('menuitem')).toHaveText(['Account', 'Users', 'Audit log', 'Exposure', 'Settings', 'Log out'])
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).include('[role="menu"]').analyze()
     expect(results.violations.map((v) => v.id)).toEqual([])
     await page.keyboard.press('Escape')
@@ -40,6 +44,12 @@ test.describe('account menu', () => {
     await page.getByRole('button', { name: 'Account menu' }).click()
     await page.getByRole('menuitem', { name: 'Account' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Account security')
+  })
+
+  test('a regular user gets no administration pages', async ({ page }) => {
+    await toShell(page, 'bob')
+    await page.getByRole('button', { name: 'Account menu' }).click()
+    await expect(page.getByRole('menu', { name: 'Account menu' }).getByRole('menuitem')).toHaveText(['Account', 'Log out'])
   })
 
   test('Log out leads to the sign-in', async ({ page }) => {

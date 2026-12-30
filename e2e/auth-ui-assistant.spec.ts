@@ -116,9 +116,10 @@ test.describe('auto mode', () => {
     await openAssistant(page)
     await ask(page, 'hello') // creates the conversation
     await expect(page.getByText('I can look into your data.')).toBeVisible()
-    const auto = page.getByRole('button', { name: 'Reads run on their own' })
-    await auto.click()
-    await expect(auto).toHaveAttribute('aria-pressed', 'true')
+    const mode = page.getByRole('combobox', { name: 'Database calls' })
+    await expect(mode).toHaveValue('manual')
+    await mode.selectOption({ label: 'Reads run on their own' })
+    await expect(mode).toHaveValue('auto')
     await expect(page.getByText('Reads run without asking. Changes always ask first.')).toBeVisible()
 
     await ask(page, 'show customers')
@@ -134,11 +135,13 @@ test.describe('auto mode', () => {
     await expect(page.getByRole('group', { name: 'Result' }).last()).toContainText('1 row changed')
   })
 
-  test('when the administrators switched auto off, the button is disabled and says why', async ({ page }) => {
+  test('when the administrators switched auto off, the option is disabled and the page says why', async ({ page }) => {
     await openAssistant(page, 'assistant-auto-off')
     await ask(page, 'hello')
     await expect(page.getByText('I can look into your data.')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Reads run on their own' })).toBeDisabled()
+    const mode = page.getByRole('combobox', { name: 'Database calls' })
+    await expect(mode).toHaveValue('manual')
+    await expect(mode.getByRole('option', { name: 'Reads run on their own' })).toBeDisabled()
     await expect(page.getByText('Auto mode is off: the administrators have not allowed it.')).toBeVisible()
   })
 })
